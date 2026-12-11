@@ -49,15 +49,21 @@ export function scanSensitive(text: string): SensitiveKind[] {
 export const SHARE_SITES = ['x', 'linkedin'] as const
 export type ShareSite = (typeof SHARE_SITES)[number]
 
+/** The `SHARE_SITES` a raw `social_share_sites` value permits, in `SHARE_SITES`
+ *  order; null when the value is not a list (no answer, so callers fail closed). */
+export function permittedShareSites(raw: unknown): ShareSite[] | null {
+  if (!Array.isArray(raw)) return null
+  return SHARE_SITES.filter((s) => raw.includes(s))
+}
+
 /** The sites the ceiling permits now, from `social_share_sites` on
  *  `/api/dashboard/config`. Fails CLOSED: a failed read, or a server that sends
  *  no list, offers no site, and `failed` says so, so the dialog can tell the user
  *  why the buttons are missing instead of dropping them silently. */
 export async function readShareSites(): Promise<{ sites: ShareSite[]; failed: boolean }> {
   try {
-    const raw: unknown = (await fetchDashboardConfig())?.social_share_sites
-    if (!Array.isArray(raw)) return { sites: [], failed: true }
-    return { sites: SHARE_SITES.filter((s) => raw.includes(s)), failed: false }
+    const sites = permittedShareSites((await fetchDashboardConfig())?.social_share_sites)
+    return sites ? { sites, failed: false } : { sites: [], failed: true }
   } catch {
     return { sites: [], failed: true }
   }
