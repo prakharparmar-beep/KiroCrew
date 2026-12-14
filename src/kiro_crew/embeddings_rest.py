@@ -25,6 +25,7 @@ import time
 from ctypes import wintypes
 from typing import TYPE_CHECKING
 
+from kiro_crew.embeddings_rest_buffers import drop_context_buffers, locate_kv
 from kiro_crew.platform_compat_links import _win_final_path
 
 if TYPE_CHECKING:
@@ -198,27 +199,33 @@ def rest_if_idle(emb: "LlamaCppEmbedder", idle_secs: float) -> bool:
         return False
     if emb._inflight or time.monotonic() < emb._bulk_ready_at:
         return False
+    child_rest = getattr(llm, "rest", None)  # ChildLlama
+    if not callable(child_rest):
+        locate_kv(llm)  # once per model, outside the lock: it reads memory for a while
     if not emb._lock.acquire(blocking=False):
         return False  # inference running right now
+    freed = 0
     try:
         if llm is not emb._llm or emb._jobs.qsize() or emb._inflight:
             return False
-        child_rest = getattr(llm, "rest", None)  # ChildLlama
         if callable(child_rest):
             rested = bool(child_rest())  # False while the child restarts: asked again later
         else:
             rested = drop_weight_pages(emb.model_path)
             # A model that maps no file pages here has nothing to give back.
             emb._rest_unsupported = not rested
+            if rested:
+                freed = drop_context_buffers(llm)
         if not rested:
             return False
         emb._rested = True
     finally:
         emb._lock.release()
     logger.info(
-        "Embedding model idle for %.0f s: gave back its weight pages; "
-        "the next embed maps them in again",
+        "Embedding model idle for %.0f s: gave back its weight pages and %.0f MiB of "
+        "its buffers; the next embed maps them in again",
         idle_secs,
+        freed / (1 << 20),
     )
     return True
 
