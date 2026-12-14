@@ -661,6 +661,9 @@ On a Crew API path (every `/v1/` path except the frozen `POST /v1/chat/completio
      holds `bots:read` or `bots:chat`, and `GET /v1/crew/bots/{bot_id}/goals`
      and `GET /v1/crew/bots/{bot_id}/reports` (`crew_api_bot_goals`), which read
      one of those Bots for a credential that holds `bots:read`, and
+     `POST /v1/crew/bots/{bot_id}/wake` (`crew_api_bot_wake`), which wakes a Bot
+     of its grant's range with a ref alone for a credential that holds
+     `bots:wake`, and
      `GET /v1/crew/chats` (`crew_api_chats`), which lists the user's chats as
      metadata to a credential that holds `chats:list`, and
      `POST /v1/crew/artifacts`, `GET /v1/crew/artifacts` and
