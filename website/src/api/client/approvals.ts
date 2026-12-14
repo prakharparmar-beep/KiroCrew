@@ -6,6 +6,7 @@
 import type { ClientTransport } from './transport'
 import type { ApprovalTarget } from '../../types'
 import { mintResponseId } from '../../components/chat-input/sharedDecision'
+import { PREVIEW_CREW_API_DATA, readPreviewFlag } from '../../utils/previewFlags'
 
 type PendingQuestion = {
   ask_id?: string
@@ -36,9 +37,43 @@ export function decideApprovalPath(target: ApprovalTarget, action: 'approve' | '
     : '/api/chat/slots/' + encodeURIComponent(target.slot) + '/approve'
 }
 
+/** One pending background approval as `GET /api/approvals` lists it. */
+export type PendingApproval = { id: string; instance?: string; source?: string; tool?: string; tool_input?: string; tool_purpose?: string; tool_call_id?: string; aws_first_use?: string; soft_confirm?: string; soft_confirm_why?: string; slot?: string; ts?: number; run_task_id?: string; task_index?: number }
+
+/** The Crew API's Owner approvals route, one page as large as it serves. */
+export const OWNER_APPROVALS_PATH = '/v1/crew/owner/approvals'
+const OWNER_APPROVALS_LIMIT = '100'
+// shortcut: a pending list longer than this many pages is cut short; page on if one ever is.
+const OWNER_APPROVALS_MAX_PAGES = 20
+
+type OwnerApprovalPage = { data: { background_request?: PendingApproval | null }[]; has_more: boolean; last_id: string | null }
+
 export function createApprovalsEndpoints({ post, j, jfetch: fetch }: ClientTransport) {
+  /** `GET /api/approvals`'s list, read from the Owner approvals route: each pending
+   *  approval's `background_request`, which is that list's row. When any page is not
+   *  served (`owner_only` for a teammate, a record file that cannot be read, a page
+   *  whose `after` ended meanwhile, a relayed pane), the list is read from
+   *  `/api/approvals` instead, which judges the caller itself. */
+  const ownerApprovals = async (): Promise<PendingApproval[]> => {
+    const out: PendingApproval[] = []
+    let after: string | null = null
+    for (let page = 0; page < OWNER_APPROVALS_MAX_PAGES; page++) {
+      const query = new URLSearchParams({ state: 'pending', limit: OWNER_APPROVALS_LIMIT })
+      if (after) query.set('after', after)
+      const r = await fetch(OWNER_APPROVALS_PATH + '?' + query)
+      if (!r.ok) return fetch('/api/approvals').then(j)
+      const body = (await j(r)) as OwnerApprovalPage
+      for (const row of body.data) if (row.background_request) out.push(row.background_request)
+      if (!body.has_more || !body.last_id) break
+      after = body.last_id
+    }
+    return out
+  }
   const requests = {
-    approvals: (): Promise<{ id: string; instance?: string; source?: string; tool?: string; tool_input?: string; tool_purpose?: string; tool_call_id?: string; aws_first_use?: string; soft_confirm?: string; soft_confirm_why?: string; slot?: string; ts?: number; run_task_id?: string; task_index?: number }[]> => fetch('/api/approvals').then(j),
+    /** Pending background approvals. With the `crew_api_data` preview on they come
+     *  from the Crew API's Owner route; off, from `GET /api/approvals` as before. */
+    approvals: (): Promise<PendingApproval[]> =>
+      readPreviewFlag(PREVIEW_CREW_API_DATA) ? ownerApprovals() : fetch('/api/approvals').then(j),
     /** Decide the one request *target* names (see types/approvalTarget). This
      *  is the dashboard client's only decide: there is no bare-id one, because
      *  an approval id recurs and names no request by itself

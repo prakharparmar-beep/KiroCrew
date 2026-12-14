@@ -13297,6 +13297,8 @@
         "bot_chat_app_tools_desc": "Apps, die du zulässt, fügen dem Chat eines Bots ihre Tools hinzu, und jeder Aufruf folgt der Freigabe-Einstellung des Bots. Entferne auf der Seite der App den Haken bei einem Bot, um ihn zu stoppen.",
         "crew_reply_status": "Worker-Status unter der Antwort",
         "crew_reply_status_desc": "Eine Zeile unter der neuesten Antwort eines conductors zeigt, was seine Worker tun. Ein Klick öffnet Worker.",
+        "crew_api_data": "Daten über die Crew API laden",
+        "crew_api_data_desc": "Die offenen Tool-Freigaben, die das Dashboard zeigt, werden über die Crew API gelesen. Nichts sieht anders aus, und Freigeben oder Ablehnen läuft weiter über die eigene Route des Dashboards.",
         "kas_subagents_permissions": "Ein Sub-Agent führt ohne Zustimmung nur aus, was sein Chat ohne Zustimmung ausführt. Eine denyByDefault-Liste gilt weiter, auch wenn die Shell vorab erlaubt ist.",
         "chat_runtime_sharing_harness_desc": "An: Neue Chats auf diesem Harness teilen sich ein Hintergrundprogramm. Aus: Jeder Chat startet sein eigenes.",
         "conductor_worker_guidance": "Worker-Anleitungen für Conductor-Chats",

@@ -1167,6 +1167,46 @@ export type OwnerApproval = {
         input: string;
     };
     /**
+     * Only on a pending approval that a background job raised (a cron job, a subagent, a task run): that request as the gateway holds it while it waits, which the dashboard lists and answers by its id and instance. Null on every other approval, and once the request is answered or gone. Not kept on disk. Proposed, not accepted.
+     */
+    background_request?: {
+        aws_first_use?: string;
+        /**
+         * The id the job gave the request. It can recur; instance names this request.
+         */
+        id: string;
+        instance: string;
+        person_only?: boolean;
+        run_task_id?: string;
+        /**
+         * The session the job runs in, or empty.
+         */
+        slot: string;
+        soft_confirm?: string;
+        soft_confirm_why?: string;
+        /**
+         * Which kind of job raised it. Open set.
+         */
+        source: string;
+        task_index?: number;
+        /**
+         * Redacted.
+         */
+        tool: string;
+        /**
+         * Redacted, not cut short.
+         */
+        tool_input: string;
+        /**
+         * Redacted and bounded.
+         */
+        tool_purpose: string;
+        /**
+         * When the request was raised, in Unix seconds.
+         */
+        ts: number;
+    } | null;
+    /**
      * The app that owns that session; null for the owner's own, and null on every record from before a gateway restart, whoever owned the session (the owner is not kept on disk).
      */
     client_id?: string | null;

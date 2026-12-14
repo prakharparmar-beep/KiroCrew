@@ -12961,6 +12961,8 @@
         "bot_chat_app_tools_desc": "허용한 앱이 Bot 채팅에 도구를 추가하며, 각 호출은 Bot의 승인 설정을 따릅니다. 멈추려면 앱 페이지에서 그 Bot의 선택을 해제하세요.",
         "crew_reply_status": "답장 아래 작업자 상태",
         "crew_reply_status_desc": "conductor의 최근 답장 아래 한 줄로 작업자들이 하는 일을 보여 줍니다. 누르면 작업자가 열립니다.",
+        "crew_api_data": "Crew API로 데이터 불러오기",
+        "crew_api_data_desc": "대시보드에 표시되는 대기 중인 도구 승인을 Crew API를 통해 읽습니다. 화면은 달라지지 않으며, 승인과 거부는 계속 대시보드 자체 경로를 사용합니다.",
         "kas_subagents_permissions": "하위 에이전트는 자기 채팅이 승인 없이 실행하는 것만 승인 없이 실행합니다. 셸이 미리 승인되어 있어도 denyByDefault 목록은 계속 적용됩니다.",
         "chat_runtime_sharing_harness_desc": "켜면 이 하네스의 새 채팅이 백그라운드 프로그램 하나를 공유합니다. 끄면 채팅마다 자체 프로그램을 실행합니다.",
         "conductor_worker_guidance": "conductor 채팅의 워커 가이드",

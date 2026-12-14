@@ -326,6 +326,15 @@ export const PREVIEW_CREW_CLIENT = `${PREVIEW_FLAG_PREFIX}crew-client`
 export const PREVIEW_CREW_REPLY_STATUS = `${PREVIEW_FLAG_PREFIX}crew-reply-status`
 
 /**
+ * Load data through the Crew API: the dashboard's lists of pending tool approvals
+ * (`api.approvals`) are read from the Crew API's Owner route
+ * (`GET /v1/crew/owner/approvals`) instead of `GET /api/approvals`. Answering an
+ * approval, `/api/ws` and every other read are unchanged. Dashboard-only: no gateway
+ * code reads it. Default OFF, and OFF is the dashboard as it is on `main`.
+ */
+export const PREVIEW_CREW_API_DATA = `${PREVIEW_FLAG_PREFIX}crew-api-data`
+
+/**
  * Every live preview-flag key, the ones the gateway keeps. Each one's name (see
  * {@link previewFlagName}) is a writable `dashboard.feature_previews.<name>` path
  * in the gateway config; `test_feature_previews_config.py` pins this list equal
@@ -358,6 +367,7 @@ export const PREVIEW_FLAGS: readonly string[] = [
   PREVIEW_WIDGETS,
   PREVIEW_CREW_CLIENT,
   PREVIEW_CREW_REPLY_STATUS,
+  PREVIEW_CREW_API_DATA,
 ]
 
 /**

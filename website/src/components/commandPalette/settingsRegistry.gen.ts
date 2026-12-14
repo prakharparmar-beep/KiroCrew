@@ -2982,6 +2982,18 @@ export const SETTINGS_REGISTRY: SettingEntry[] =
     }
   },
   {
+    "id": "developer.load-data-through-the-crew-api",
+    "label": "Load data through the Crew API",
+    "labelKey": "pages.developer.featurePreviewsTab.crew_api_data",
+    "hint": "The pending tool approvals the dashboard shows are read through the Crew API. Nothing looks different, and approving or denying still uses the dashboard's own route.",
+    "tab": "developer",
+    "type": "toggle",
+    "occurrence": 1,
+    "params": {
+      "sub": "feature-previews"
+    }
+  },
+  {
     "id": "developer.mark-out-of-date-dashboard-fields",
     "label": "Mark out-of-date Dashboard fields",
     "labelKey": "pages.developer.featurePreviewsTab.dashboard_stale_fields",

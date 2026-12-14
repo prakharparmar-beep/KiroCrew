@@ -482,8 +482,48 @@ async def finish_writes_before_exit(state: Any, wait_secs: float | None, occasio
         missed()
 
 
-def _approval(record: dict[str, Any]) -> dict[str, Any]:
-    """A stored record in the contract's ``OwnerApproval`` shape."""
+#: Every field a background request carries in ``state._pending_approvals``
+#: (``interaction_coordinator.ApprovalCoordinator.request``): what ``GET /api/approvals``
+#: lists, and so what ``background_request`` serves.
+BACKGROUND_REQUEST_FIELDS = (
+    "id",
+    "instance",
+    "source",
+    "tool",
+    "tool_input",
+    "tool_purpose",
+    "slot",
+    "ts",
+    "person_only",
+    "aws_first_use",
+    "soft_confirm",
+    "soft_confirm_why",
+    "run_task_id",
+    "task_index",
+)
+
+
+def _background_request(state: Any, record: dict[str, Any]) -> dict[str, Any] | None:
+    """The request a pending background approval names, as the gateway holds it.
+
+    Only for a ``coordinator`` record that is still pending and whose request is the
+    one waiting under its id now (the same ``instance``): the dashboard lists and
+    answers background approvals by that ``id`` and ``instance``. ``None`` for every
+    other record, and for every caller that passes no *state*.
+    """
+    if state is None or record["origin"] != "coordinator" or record["state"] != "pending":
+        return None
+    live = getattr(state, "_pending_approvals", {}).get(record.get("request_id"))
+    if not isinstance(live, dict) or live.get("instance") != record["instance"]:
+        return None
+    return {name: live[name] for name in BACKGROUND_REQUEST_FIELDS if name in live}
+
+
+def _approval(record: dict[str, Any], state: Any = None) -> dict[str, Any]:
+    """A stored record in the contract's ``OwnerApproval`` shape.
+
+    ``background_request`` is filled only when the read passes the gateway *state*.
+    """
     return {
         "id": record["id"],
         "object": "approval",
@@ -499,6 +539,7 @@ def _approval(record: dict[str, Any]) -> dict[str, Any]:
         "decided_at": record["decided_at"],
         "expired_reason": record["expired_reason"],
         "decided_by": record["decided_by"],
+        "background_request": _background_request(state, record),
     }
 
 
@@ -579,7 +620,7 @@ async def list_approvals(request: web.Request) -> web.Response:
             return _error(400, "invalid_request", "after names no approval in this list")
         rows = rows[ids.index(query["after"]) + 1 :]
     limit = int(raw_limit)
-    data = [_approval(r) for r in rows[:limit]]
+    data = [_approval(r, request.app["state"]) for r in rows[:limit]]
     if not await _file_step(index.store, "write"):
         return _error(*_UNAVAILABLE)
     return web.json_response(
@@ -602,7 +643,7 @@ async def read_approval(request: web.Request) -> web.Response:
         return _error(*_UNAVAILABLE)
     _, records = _records(request.app["state"])
     record = records.get(request.match_info["approval_id"])
-    body = _approval(record) if record is not None else None
+    body = _approval(record, request.app["state"]) if record is not None else None
     if not await _file_step(index.store, "write"):
         return _error(*_UNAVAILABLE)
     if body is None:

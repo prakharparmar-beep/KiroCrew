@@ -4722,6 +4722,74 @@
             ],
             "type": "object"
           },
+          "background_request": {
+            "description": "Only on a pending approval that a background job raised (a cron job, a subagent, a task run): that request as the gateway holds it while it waits, which the dashboard lists and answers by its id and instance. Null on every other approval, and once the request is answered or gone. Not kept on disk. Proposed, not accepted.",
+            "properties": {
+              "aws_first_use": {
+                "type": "string"
+              },
+              "id": {
+                "description": "The id the job gave the request. It can recur; instance names this request.",
+                "type": "string"
+              },
+              "instance": {
+                "type": "string"
+              },
+              "person_only": {
+                "type": "boolean"
+              },
+              "run_task_id": {
+                "type": "string"
+              },
+              "slot": {
+                "description": "The session the job runs in, or empty.",
+                "type": "string"
+              },
+              "soft_confirm": {
+                "type": "string"
+              },
+              "soft_confirm_why": {
+                "type": "string"
+              },
+              "source": {
+                "description": "Which kind of job raised it. Open set.",
+                "type": "string"
+              },
+              "task_index": {
+                "type": "integer"
+              },
+              "tool": {
+                "description": "Redacted.",
+                "type": "string"
+              },
+              "tool_input": {
+                "description": "Redacted, not cut short.",
+                "type": "string"
+              },
+              "tool_purpose": {
+                "description": "Redacted and bounded.",
+                "type": "string"
+              },
+              "ts": {
+                "description": "When the request was raised, in Unix seconds.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "instance",
+              "source",
+              "tool",
+              "tool_input",
+              "tool_purpose",
+              "slot",
+              "ts"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "client_id": {
             "description": "The app that owns that session; null for the owner's own, and null on every record from before a gateway restart, whoever owned the session (the owner is not kept on disk).",
             "type": [

@@ -2000,6 +2000,14 @@
       "guidable": true
     },
     {
+      "id": "developer.load-data-through-the-crew-api",
+      "label": "Load data through the Crew API",
+      "tab": "developer",
+      "route": "/settings/developer/feature-previews?highlight=developer.load-data-through-the-crew-api",
+      "hint": "The pending tool approvals the dashboard shows are read through the Crew API. Nothing looks different, and approving or denying still uses the dashboard's own route.",
+      "guidable": true
+    },
+    {
       "id": "developer.mark-out-of-date-dashboard-fields",
       "label": "Mark out-of-date Dashboard fields",
       "tab": "developer",

@@ -564,6 +564,48 @@ class Arguments(BaseModel):
     """
 
 
+class BackgroundRequest(BaseModel):
+    """
+    Only on a pending approval that a background job raised (a cron job, a subagent, a task run): that request as the gateway holds it while it waits, which the dashboard lists and answers by its id and instance. Null on every other approval, and once the request is answered or gone. Not kept on disk. Proposed, not accepted.
+    """
+
+    aws_first_use: str | None = None
+    id: str
+    """
+    The id the job gave the request. It can recur; instance names this request.
+    """
+    instance: str
+    person_only: bool | None = None
+    run_task_id: str | None = None
+    slot: str
+    """
+    The session the job runs in, or empty.
+    """
+    soft_confirm: str | None = None
+    soft_confirm_why: str | None = None
+    source: str
+    """
+    Which kind of job raised it. Open set.
+    """
+    task_index: int | None = None
+    tool: str
+    """
+    Redacted.
+    """
+    tool_input: str
+    """
+    Redacted, not cut short.
+    """
+    tool_purpose: str
+    """
+    Redacted and bounded.
+    """
+    ts: float
+    """
+    When the request was raised, in Unix seconds.
+    """
+
+
 class DecidedBy2(BaseModel):
     """
     Who answered through this API, never a token. Null while pending, for an ending made elsewhere (the dashboard, a Stop), and on every record from before a gateway restart (it is not kept on disk). State reflects the saved ending, with a saved pending row reading expired after a restart.
@@ -1323,6 +1365,10 @@ class ModelList(BaseModel):
 
 class OwnerApproval(BaseModel):
     arguments: Arguments | None = None
+    background_request: BackgroundRequest | None = None
+    """
+    Only on a pending approval that a background job raised (a cron job, a subagent, a task run): that request as the gateway holds it while it waits, which the dashboard lists and answers by its id and instance. Null on every other approval, and once the request is answered or gone. Not kept on disk. Proposed, not accepted.
+    """
     client_id: str | None = None
     """
     The app that owns that session; null for the owner's own, and null on every record from before a gateway restart, whoever owned the session (the owner is not kept on disk).

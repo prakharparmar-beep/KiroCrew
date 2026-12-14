@@ -563,6 +563,74 @@
               "principal": {"type": "string"},
               "via": {"type": "string"}
             }
+          },
+          "background_request": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Only on a pending approval that a background job raised (a cron job, a subagent, a task run): that request as the gateway holds it while it waits, which the dashboard lists and answers by its id and instance. Null on every other approval, and once the request is answered or gone. Not kept on disk. Proposed, not accepted.",
+            "required": [
+              "id",
+              "instance",
+              "source",
+              "tool",
+              "tool_input",
+              "tool_purpose",
+              "slot",
+              "ts"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The id the job gave the request. It can recur; instance names this request."
+              },
+              "instance": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "description": "Which kind of job raised it. Open set."
+              },
+              "tool": {
+                "type": "string",
+                "description": "Redacted."
+              },
+              "tool_input": {
+                "type": "string",
+                "description": "Redacted, not cut short."
+              },
+              "tool_purpose": {
+                "type": "string",
+                "description": "Redacted and bounded."
+              },
+              "slot": {
+                "type": "string",
+                "description": "The session the job runs in, or empty."
+              },
+              "ts": {
+                "type": "number",
+                "description": "When the request was raised, in Unix seconds."
+              },
+              "person_only": {
+                "type": "boolean"
+              },
+              "aws_first_use": {
+                "type": "string"
+              },
+              "soft_confirm": {
+                "type": "string"
+              },
+              "soft_confirm_why": {
+                "type": "string"
+              },
+              "run_task_id": {
+                "type": "string"
+              },
+              "task_index": {
+                "type": "integer"
+              }
+            }
           }
         }
       },
